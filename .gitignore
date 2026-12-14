@@ -1,0 +1,26 @@
+# Secrets & SSH keys
+*.key
+*_ed25519
+*_rsa
+*.pem
+.env
+.env.local
+scripts/kindle.env
+
+# OS & macOS metadata
+.DS_Store
+._*
+
+# Logs & runtime artifacts
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+.reload_stamp
+
+# Dependencies & build outputs
+node_modules/
+dist/
+
+# Local SSH backups
+backups/

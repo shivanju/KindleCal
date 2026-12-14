@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KindleCal Portal</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --fg: #161614;
+      --muted: #66635b;
+      --border: #dcd8ce;
+      --accent: #161614;
+      --accent-fg: #f6f5f1;
+      --danger: #b42318;
+      --ok: #157f3d;
+      --warn: #b45309;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121314;
+        --card: #1b1d1f;
+        --fg: #f0efe9;
+        --muted: #9a9890;
+        --border: #2e3135;
+        --accent: #f0efe9;
+        --accent-fg: #121314;
+        --danger: #f97066;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title { font-weight: 700; font-size: 16px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    form.row-form { display: flex; gap: 8px; margin-bottom: 8px; }
+    input[type="text"], input[type="date"], input[type="tel"] {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+    .list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .item:last-child { border-bottom: none; }
+    .item-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-title.done { text-decoration: line-through; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .empty { padding: 14px; text-align: center; font-size: 13px; color: var(--muted); }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      background: var(--card);
+    }
+    .err { color: var(--danger); font-size: 13px; }
+    .ok { color: var(--ok); font-size: 12px; }
+    .warn { color: var(--warn); font-size: 12px; }
+    .grid-event { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .grid-event .full { grid-column: 1 / -1; }
+    .box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 11px;
+      max-height: 280px;
+      overflow: auto;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="disconnect-banner" class="banner hidden">
+      <span>Portal disconnected — turn <strong>Portal</strong> ON on your Kindle to reconnect.</span>
+      <button id="btn-retry" class="btn btn-sm">Retry</button>
+    </div>
+
+    <div id="auth-card" class="card hidden" style="max-width:400px;margin:32px auto;">
+      <div class="head">
+        <div>
+          <div class="title">KindleCal Portal</div>
+          <div class="sub">Enter the 6-digit code shown on your Kindle</div>
+        </div>
+      </div>
+      <div class="body">
+        <form id="auth-form" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="code-input" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 placeholder="000000" class="mono" style="text-align:center;font-size:22px;letter-spacing:0.25em;" required />
+          <div id="auth-err" class="err hidden"></div>
+          <button type="submit" class="btn btn-primary" style="padding:11px;">Unlock Planner</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app-card" class="card hidden">
+      <div class="head">
+        <div>
+          <div class="title">KindleCal Portal</div>
+          <div id="status-sub" class="sub">Direct Kindle store &middot; two-way live push</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="conn-badge" class="mono ok">Live</span>
+          <button id="btn-logout" class="btn btn-sm">Lock</button>
+        </div>
+      </div>
+      <div id="tabs" class="tabs"></div>
+      <div id="tab-body" class="body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let state = {
+        tab: "today",
+        revision: 0,
+        todayIso: "",
+        data: { work: [], personal: [], upcoming: [], someday: [], events: [], archive: [] }
+      };
+      let eventSource = null;
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normalizeData(raw) {
+        raw = raw || {};
+        return {
+          work: Array.isArray(raw.work) ? raw.work : [],
+          personal: Array.isArray(raw.personal) ? raw.personal : [],
+          upcoming: Array.isArray(raw.upcoming) ? raw.upcoming : [],
+          someday: Array.isArray(raw.someday) ? raw.someday : [],
+          events: Array.isArray(raw.events) ? raw.events : [],
+          archive: Array.isArray(raw.archive) ? raw.archive : []
+        };
+      }
+
+      function setConnStatus(kind, label) {
+        const el = document.getElementById("conn-badge");
+        if (!el) return;
+        el.textContent = label;
+        el.className = "mono " + (kind === "ok" ? "ok" : kind === "warn" ? "warn" : "err");
+      }
+
+      function disconnectStream() {
+        if (eventSource) {
+          try { eventSource.close(); } catch (_) {}
+          eventSource = null;
+        }
+      }
+
+      function connectStream() {
+        disconnectStream();
+        if (typeof EventSource === "undefined") {
+          setConnStatus("ok", "Connected");
+          return;
+        }
+        const es = new EventSource("/api/stream");
+        eventSource = es;
+
+        es.onopen = () => {
+          document.getElementById("disconnect-banner").classList.add("hidden");
+          setConnStatus("ok", "Live");
+        };
+
+        es.addEventListener("state", (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            if (!payload || !payload.data) return;
+            const rev = Number(payload.revision) || 0;
+            if (rev > 0 && rev < state.revision) return;
+            state.revision = Math.max(state.revision, rev);
+            if (payload.today_iso) state.todayIso = payload.today_iso;
+            state.data = normalizeData(payload.data);
+            document.getElementById("disconnect-banner").classList.add("hidden");
+            setConnStatus("ok", "Live");
+            renderPreservingDrafts();
+          } catch (_) {}
+        });
+
+        es.onerror = () => {
+          setConnStatus("warn", "Reconnecting...");
+          // Probe /api/state to distinguish auth expiry (401) from sleep/disconnect
+          fetch("/api/state")
+            .then((r) => {
+              if (r.status === 401) {
+                disconnectStream();
+                showAuth("");
+              }
+            })
+            .catch(() => {
+              document.getElementById("disconnect-banner").classList.remove("hidden");
+              setConnStatus("err", "Offline");
+            });
+        };
+      }
+
+      function showAuth(msg) {
+        disconnectStream();
+        document.getElementById("app-card").classList.add("hidden");
+        document.getElementById("auth-card").classList.remove("hidden");
+        const errEl = document.getElementById("auth-err");
+        if (msg) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.classList.add("hidden");
+        }
+        document.getElementById("code-input").focus();
+      }
+
+      function showApp() {
+        document.getElementById("auth-card").classList.add("hidden");
+        document.getElementById("app-card").classList.remove("hidden");
+        document.getElementById("disconnect-banner").classList.add("hidden");
+      }
+
+      async function api(path, body) {
+        const opts = body !== undefined
+          ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+          : { method: "GET" };
+        let res;
+        try {
+          res = await fetch(path, opts);
+        } catch (err) {
+          document.getElementById("disconnect-banner").classList.remove("hidden");
+          setConnStatus("err", "Offline");
+          throw err;
+        }
+        document.getElementById("disconnect-banner").classList.add("hidden");
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          showAuth(path === "/api/auth" ? (json.error || "Invalid code") : "");
+          throw new Error("Unauthorized");
+        }
+        if (!res.ok) {
+          throw new Error(json.error || ("Request failed: " + res.status));
+        }
+        return json;
+      }
+
+      async function loadState() {
+        const res = await api("/api/state");
+        state.revision = Number(res.revision) || state.revision;
+        state.todayIso = res.today_iso || "";
+        state.data = normalizeData(res.data);
+        showApp();
+        render();
+        connectStream();
+      }
+
+      function addDaysIso(iso, delta) {
+        if (!iso) return "";
+        const p = iso.split("-").map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        d.setDate(d.getDate() + delta);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function renderTaskSection(listName, label, items) {
+        const openCount = items.filter((t) => !t.done).length;
+        const doneCount = items.length - openCount;
+        return (
+          '<div>' +
+            '<div class="sec-head">' +
+              '<span class="sec-title">' + label + ' (' + openCount + ' open)</span>' +
+              (doneCount > 0 ? '<button data-act="archive-done" data-list="' + listName + '" class="btn btn-sm">Archive done (' + doneCount + ')</button>' : '') +
+            '</div>' +
+            '<form class="row-form" data-act="add-task" data-list="' + listName + '">' +
+              '<input data-draft-key="task-' + listName + '" name="title" type="text" required placeholder="Add ' + listName + ' task..." />' +
+              '<button type="submit" class="btn btn-primary">Add</button>' +
+            '</form>' +
+            '<div class="list">' +
+              (items.map((t) => (
+                '<div class="item">' +
+                  '<button data-act="toggle" data-list="' + listName + '" data-id="' + t.id + '" class="item-main">' +
+                    '<input type="checkbox" ' + (t.done ? "checked" : "") + ' style="pointer-events:none;width:17px;height:17px;" />' +
+                    '<span class="item-title ' + (t.done ? "done" : "") + '">' + (t.anchor && !t.done ? "★ " : "") + esc(t.title) + '</span>' +
+                  '</button>' +
+                  '<div class="actions">' +
+                    (listName === "work" ? '<button data-act="anchor" data-id="' + t.id + '" title="Toggle star" class="btn btn-sm">' + (t.anchor ? "★" : "☆") + '</button>' : '') +
+                    '<button data-act="edit-task" data-list="' + listName + '" data-id="' + t.id + '" title="Edit" class="btn btn-sm">✎</button>' +
+                    '<button data-act="move" data-from="' + listName + '" data-to="upcoming" data-id="' + t.id + '" class="btn btn-sm">&rarr; Upcoming</button>' +
+                    '<button data-act="del-task" data-list="' + listName + '" data-id="' + t.id + '" class="btn btn-sm">&times;</button>' +
+                  '</div>' +
+                '</div>'
+              )).join("") || '<div class="empty">Empty list</div>') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Preserve unsaved form inputs & focus across live SSE pushes from Kindle
+      function renderPreservingDrafts() {
+        const drafts = {};
+        document.querySelectorAll("[data-draft-key]").forEach((el) => {
+          drafts[el.dataset.draftKey] = el.value;
+        });
+        const active = document.activeElement;
+        const focusKey = active && active.dataset ? active.dataset.draftKey : null;
+        const selStart = focusKey && typeof active.selectionStart === "number" ? active.selectionStart : null;
+        const selEnd = focusKey && typeof active.selectionEnd === "number" ? active.selectionEnd : null;
+
+        render();
+
+        Object.keys(drafts).forEach((k) => {
+          const el = document.querySelector('[data-draft-key="' + k + '"]');
+          if (el) el.value = drafts[k];
+        });
+        if (focusKey) {
+          const el = document.querySelector('[data-draft-key="' + focusKey + '"]');
+          if (el) {
+            el.focus();
+            if (selStart !== null && el.setSelectionRange) {
+              try { el.setSelectionRange(selStart, selEnd); } catch (_) {}
+            }
+          }
+        }
+      }
+
+      function render() {
+        const d = state.data;
+        const tabs = [
+          { id: "today", label: "Today" },
+          { id: "upcoming", label: "Upcoming (" + d.upcoming.length + ")" },
+          { id: "someday", label: "Someday (" + d.someday.length + ")" },
+          { id: "events", label: "Events (" + d.events.length + ")" },
+          { id: "archive", label: "Archive (" + d.archive.length + ")" },
+          { id: "winddown", label: "Wind-Down" },
+          { id: "backup", label: "Backup" }
+        ];
+
+        document.getElementById("tabs").innerHTML = tabs.map((t) => (
+          '<button data-act="tab" data-tab="' + t.id + '" class="tab ' + (state.tab === t.id ? "active" : "") + '">' + t.label + '</button>'
+        )).join("");
+
+        const body = document.getElementById("tab-body");
+
+        if (state.tab === "today") {
+          const totalDone = d.work.filter((t) => t.done).length + d.personal.filter((t) => t.done).length;
+          body.innerHTML =
+            renderTaskSection("work", "Work", d.work) +
+            renderTaskSection("personal", "Personal", d.personal) +
+            (totalDone > 0
+              ? '<div style="display:flex;justify-content:flex-end;"><button data-act="archive-done" data-list="all" class="btn">Archive All Done (' + totalDone + ')</button></div>'
+              : '');
+        } else if (state.tab === "upcoming" || state.tab === "someday") {
+          const isUp = state.tab === "upcoming";
+          const items = isUp ? d.upcoming : d.someday;
+          body.innerHTML =
+            '<div>' +
+              '<form class="row-form" data-act="add-task" data-list="' + state.tab + '">' +
+                '<input data-draft-key="task-' + state.tab + '" name="title" type="text" required placeholder="Capture to ' + (isUp ? "Upcoming" : "Someday") + '..." />' +
+                '<button type="submit" class="btn btn-primary">Add</button>' +
+              '</form>' +
+              '<div class="list">' +
+                (items.map((t) => (
+                  '<div class="item" style="flex-wrap:wrap;">' +
+                    '<span style="flex:1;min-width:150px;">' + esc(t.title) + '</span>' +
+                    '<div class="actions">' +
+                      '<button data-act="edit-task" data-list="' + state.tab + '" data-id="' + t.id + '" class="btn btn-sm">✎</button>' +
+                      (isUp
+                        ? '<button data-act="move" data-from="upcoming" data-to="work" data-id="' + t.id + '" class="btn btn-sm">&rarr; Work</button>' +
+                          '<button data-act="move" data-from="upcoming" data-to="personal" data-id="' + t.id + '" class="btn btn-sm">&rarr; Personal</button>' +
+                          '<button data-act="move" data-from="upcoming" data-to="someday" data-id="' + t.id + '" class="btn btn-sm">&rarr; Someday</button>'
+                        : '<button data-act="move" data-from="someday" data-to="upcoming" data-id="' + t.id + '" class="btn btn-sm">&rarr; Upcoming</button>' +
+                          '<button data-act="move" data-from="someday" data-to="work" data-id="' + t.id + '" class="btn btn-sm">&rarr; Work</button>' +
+                          '<button data-act="move" data-from="someday" data-to="personal" data-id="' + t.id + '" class="btn btn-sm">&rarr; Personal</button>') +
+                      '<button data-act="del-task" data-list="' + state.tab + '" data-id="' + t.id + '" class="btn btn-sm">&times;</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="empty">Nothing here yet.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.tab === "events") {
+          const sorted = d.events.slice().sort((a, b) => ((a.date || "") + (a.time || "")).localeCompare((b.date || "") + (b.time || "")));
+          body.innerHTML =
+            '<div>' +
+              '<form id="add-event-form" class="grid-event">' +
+                '<input data-draft-key="ev-date" name="date" type="date" value="' + esc(state.todayIso) + '" required />' +
+                '<input data-draft-key="ev-time" name="time" type="text" placeholder="Time (e.g. 15:00)" />' +
+                '<input data-draft-key="ev-title" name="title" type="text" required placeholder="Planned event title..." class="full" />' +
+                '<button type="submit" class="btn btn-primary full">Add Planned Event</button>' +
+              '</form>' +
+              '<div class="list">' +
+                (sorted.map((ev) => (
+                  '<div class="item">' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<span class="mono sub" style="margin-right:8px;">' + esc(ev.date) + ' ' + esc(ev.time) + '</span>' +
+                      '<span>' + esc(ev.title) + '</span>' +
+                    '</div>' +
+                    '<button data-act="del-event" data-id="' + ev.id + '" class="btn btn-sm">&times;</button>' +
+                  '</div>'
+                )).join("") || '<div class="empty">No planned events.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.tab === "archive") {
+          body.innerHTML =
+            '<div>' +
+              '<div class="sub" style="margin-bottom:8px;">Archived completed tasks. Restore any item back to its original list unchecked.</div>' +
+              '<div class="list">' +
+                (d.archive.map((item) => (
+                  '<div class="item">' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<div class="item-title">' + esc(item.title) + '</div>' +
+                      '<div class="mono sub">' + esc((item.list || "work").toUpperCase()) + ' &middot; ' + esc(item.archived_at) + '</div>' +
+                    '</div>' +
+                    '<div class="actions">' +
+                      '<button data-act="restore-archive" data-id="' + item.id + '" class="btn btn-sm">&crarr; Restore</button>' +
+                      '<button data-act="del-archive" data-id="' + item.id + '" class="btn btn-sm">&times;</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="empty">Archive is empty.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.tab === "winddown") {
+          const doneCount = d.work.filter((t) => t.done).length + d.personal.filter((t) => t.done).length;
+          const workOpen = d.work.filter((t) => !t.done).length;
+          const persOpen = d.personal.filter((t) => !t.done).length;
+          const tmrwIso = addDaysIso(state.todayIso, 1);
+          const tmrwEvents = d.events.filter((e) => e.date === tmrwIso);
+
+          body.innerHTML =
+            '<div class="box">' +
+              '<strong>Step 1 &middot; Archive Completed (' + doneCount + ' done)</strong>' +
+              '<span class="sub">Move finished tasks to Archive so tomorrow starts clean.</span>' +
+              '<div><button data-act="archive-done" data-list="all" class="btn btn-primary">Archive ' + doneCount + ' Done Items</button></div>' +
+            '</div>' +
+            '<div class="box">' +
+              '<strong>Step 2 &middot; Tomorrow\'s Planned Events (' + esc(tmrwIso) + ')</strong>' +
+              (tmrwEvents.length
+                ? tmrwEvents.map((e) => '<div class="mono" style="font-size:13px;">' + esc(e.time) + ' — ' + esc(e.title) + '</div>').join("")
+                : '<span class="sub">No fixed events tomorrow.</span>') +
+            '</div>' +
+            '<div class="box">' +
+              '<strong>Step 3 &middot; Pick Tomorrow\'s Load (Now: ' + workOpen + ' Work &middot; ' + persOpen + ' Personal)</strong>' +
+              '<div class="list">' +
+                (d.upcoming.map((t) => (
+                  '<div class="item">' +
+                    '<span class="item-title" style="flex:1;">' + esc(t.title) + '</span>' +
+                    '<div class="actions">' +
+                      '<button data-act="move" data-from="upcoming" data-to="work" data-id="' + t.id + '" class="btn btn-sm">&rarr; Work</button>' +
+                      '<button data-act="move" data-from="upcoming" data-to="personal" data-id="' + t.id + '" class="btn btn-sm">&rarr; Personal</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="empty">Upcoming is empty.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.tab === "backup") {
+          body.innerHTML =
+            '<div class="sub">Kindle holds the single source of truth (<span class="mono">planner.json</span>). Download a snapshot anytime while the Portal is active.</div>' +
+            '<div><a href="/api/backup" download class="btn btn-primary">Download Backup (.json)</a></div>' +
+            '<pre class="mono">' + esc(JSON.stringify(d, null, 2)) + '</pre>';
+        }
+      }
+
+      document.getElementById("auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const code = document.getElementById("code-input").value.trim();
+        try {
+          await api("/api/auth", { code });
+          document.getElementById("code-input").value = "";
+          await loadState();
+        } catch (err) {
+          const errEl = document.getElementById("auth-err");
+          errEl.textContent = err.message || "Invalid access code";
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", async () => {
+        try { await api("/api/logout", {}); } catch (_) {}
+        showAuth("");
+      });
+
+      document.getElementById("btn-retry").addEventListener("click", () => {
+        loadState().catch(() => {});
+      });
+
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const act = btn.dataset.act;
+        try {
+          if (act === "tab") {
+            state.tab = btn.dataset.tab;
+            render();
+            return;
+          }
+          let res = null;
+          if (act === "toggle") {
+            res = await api("/api/tasks/toggle", { list: btn.dataset.list, id: Number(btn.dataset.id) });
+          } else if (act === "anchor") {
+            res = await api("/api/tasks/anchor", { id: Number(btn.dataset.id) });
+          } else if (act === "edit-task") {
+            const listName = btn.dataset.list;
+            const id = Number(btn.dataset.id);
+            const cur = state.data[listName].find((x) => Number(x.id) === id);
+            const next = prompt("Edit task:", cur ? cur.title : "");
+            if (next === null || !next.trim()) return;
+            res = await api("/api/tasks/edit", { list: listName, id, title: next.trim() });
+          } else if (act === "move") {
+            res = await api("/api/tasks/move", { from: btn.dataset.from, id: Number(btn.dataset.id), to: btn.dataset.to });
+          } else if (act === "del-task") {
+            res = await api("/api/tasks/delete", { list: btn.dataset.list, id: Number(btn.dataset.id) });
+          } else if (act === "archive-done") {
+            res = await api("/api/tasks/archive-done", { list: btn.dataset.list });
+          } else if (act === "restore-archive") {
+            res = await api("/api/archive/restore", { id: Number(btn.dataset.id) });
+          } else if (act === "del-archive") {
+            res = await api("/api/archive/delete", { id: Number(btn.dataset.id) });
+          } else if (act === "del-event") {
+            res = await api("/api/events/delete", { id: Number(btn.dataset.id) });
+          }
+          if (res && res.data) {
+            if (res.revision) state.revision = Math.max(state.revision, Number(res.revision));
+            state.data = normalizeData(res.data);
+            render();
+          }
+        } catch (err) {
+          if (err.message !== "Unauthorized") {
+            alert(err.message);
+          }
+        }
+      });
+
+      document.addEventListener("submit", async (e) => {
+        const form = e.target;
+        try {
+          if (form.dataset.act === "add-task") {
+            e.preventDefault();
+            const title = form.title.value.trim();
+            if (!title) return;
+            const res = await api("/api/tasks", { list: form.dataset.list, title });
+            form.title.value = "";
+            if (res.revision) state.revision = Math.max(state.revision, Number(res.revision));
+            state.data = normalizeData(res.data);
+            render();
+          } else if (form.id === "add-event-form") {
+            e.preventDefault();
+            const title = form.title.value.trim();
+            if (!title) return;
+            const res = await api("/api/events", {
+              date: form.date.value || state.todayIso,
+              time: form.time.value.trim(),
+              title
+            });
+            form.title.value = "";
+            form.time.value = "";
+            if (res.revision) state.revision = Math.max(state.revision, Number(res.revision));
+            state.data = normalizeData(res.data);
+            render();
+          }
+        } catch (err) {
+          if (err.message !== "Unauthorized") {
+            alert(err.message);
+          }
+        }
+      });
+
+      loadState().catch(() => {});
+    })();
+  </script>
+</body>
+</html>

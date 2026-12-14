@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KindleCal — Concept A (v7 · Freeze-Ready) &amp; Web Portal Mockup</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* E-ink simulated surface styles (strictly scoped to simulated Kindle hardware frame) */
+    .eink-bezel {
+      background: linear-gradient(145deg, #252629, #17181a);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .eink-paper {
+      background-color: #f4f3ee;
+      color: #151514;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      box-shadow: inset 0 0 0 1px #c9c6bc, inset 0 2px 10px rgba(0, 0, 0, 0.06);
+      transition: filter 120ms ease;
+    }
+    .eink-flash {
+      filter: invert(1);
+    }
+    .eink-serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .eink-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .eink-ink { color: #151514; }
+    .eink-muted { color: #5c5a53; }
+    .eink-faint { color: #8c897f; }
+    .eink-rule { border-color: #d5d2c7; }
+    .eink-rule-dark { border-color: #151514; }
+    .eink-card-tint { background-color: #ebe9e1; }
+    .eink-btn {
+      border: 1.5px solid #151514;
+      background: #f4f3ee;
+      color: #151514;
+      transition: background-color 120ms ease;
+    }
+    .eink-btn:hover { background: #e6e4dc; }
+    .eink-btn-solid {
+      border: 1.5px solid #151514;
+      background: #151514;
+      color: #f4f3ee;
+    }
+    .eink-btn-solid:hover { background: #2c2c2a; }
+    .eink-strike {
+      text-decoration: line-through;
+      color: #7d7a71;
+    }
+    .eink-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .eink-scroll::-webkit-scrollbar-thumb { background: #b8b4a8; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 space-y-4 min-w-0">
+
+    <!-- Studio Top Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight">KindleCal UI Studio</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">
+              PW6 · 1696×1272 (4:3 Landscape)
+            </span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Concept A (v7 &middot; Freeze-Ready): plain Rotate 180&deg;, clear &rarr; Upcoming labels, and all Kindle modals strictly bounded inside the 4:3 display frame.
+          </p>
+        </div>
+
+        <!-- Live Hardware Simulation Toggles -->
+        <div id="hardware-toggles" class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-sleep"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-90 cursor-pointer flex items-center gap-1.5">
+            <span id="sleep-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span id="sleep-label">Awake (Clock ON)</span>
+          </button>
+          <button id="btn-toggle-portal"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-90 cursor-pointer flex items-center gap-1.5">
+            <span id="portal-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>
+            <span id="portal-label">Portal: OFF</span>
+          </button>
+          <button id="btn-reset-demo"
+            class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Focused Tabs -->
+      <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pt-1 border-t border-[var(--border)]" aria-label="Views">
+        <button data-tab="A" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer">
+          Kindle · Concept A (v7)
+        </button>
+        <button data-tab="PORTAL" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer">
+          Web Portal (Mobile &amp; Utility)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Summary Banner -->
+    <div id="concept-summary" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span id="concept-summary-text"></span>
+      <span id="portal-banner-hint" class="font-mono text-xs hidden"></span>
+    </div>
+
+    <!-- Main Stage -->
+    <main id="stage-root" class="min-w-0"></main>
+
+  </div>
+
+  <script>
+    (function () {
+      const TODAY_ISO = "2026-12-14"; // Mon 14 Dec 2026
+      const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      function createInitialState() {
+        return {
+          activeTab: "A",
+          isSuspended: false,
+          portalOn: false,
+          portalCode: "482910",
+          portalUnlocked: false,
+          portalViewport: "mobile", // "mobile" | "desktop"
+          portalSubTab: "today",    // "today" | "upcoming" | "someday" | "events" | "winddown" | "backup"
+          calYear: 2026,
+          calMonth: 11, // 0-indexed -> 11 = December
+          selectedCalDate: TODAY_ISO,
+          activeDrawer: null, // null | "upcoming" | "someday"
+          orientation: "cw", // "cw" | "ccw" (Paperwhite 12th Gen has no accelerometer)
+          calendarSide: "left", // "left" | "right"
+          headerMenuOpen: false,
+          kindleModal: null, // null | { type: "add-task", list } | { type: "add-event" } | { type: "archive" }
+          batteryPct: 84,
+          clockText: "19:52",
+          statusToast: "",
+          nextId: 100,
+          work: [
+            { id: 1, title: "Finalize KindleCal UI layout", done: false, anchor: true },
+            { id: 2, title: "Review Q4 API latency metrics", done: true, anchor: false },
+            { id: 3, title: "Draft sprint handoff notes", done: false, anchor: false },
+            { id: 4, title: "Reply to Priya on deploy schedule", done: false, anchor: false }
+          ],
+          personal: [
+            { id: 11, title: "30 min evening walk", done: true },
+            { id: 12, title: "Order coffee beans & filter papers", done: false },
+            { id: 13, title: "Read 20 pages before bed", done: false }
+          ],
+          upcoming: [
+            { id: 21, title: "Renew passport appointment" },
+            { id: 22, title: "Clean up MacBook downloads folder" },
+            { id: 23, title: "Compare term insurance quotes" },
+            { id: 24, title: "Service bicycle chain & brakes" },
+            { id: 25, title: "Plan Goa weekend itinerary" },
+            { id: 26, title: "Backup family photos to external SSD" }
+          ],
+          someday: [
+            { id: 31, title: "Build mechanical macro numpad" },
+            { id: 32, title: "Learn basic espresso latte art" },
+            { id: 33, title: "Read Designing Data-Intensive Applications" },
+            { id: 34, title: "Re-route under-desk power cables" },
+            { id: 35, title: "Try weekend pottery workshop" }
+          ],
+          events: [
+            { id: 41, date: "2026-12-14", time: "20:30", title: "Call with parents" },
+            { id: 42, date: "2026-12-15", time: "11:00", title: "Architecture sync" },
+            { id: 43, date: "2026-12-17", time: "16:00", title: "Dentist checkup" },
+            { id: 44, date: "2026-12-19", time: "All day", title: "Ankit's housewarming" },
+            { id: 45, date: "2026-12-21", time: "10:00", title: "Sprint planning" },
+            { id: 46, date: "2026-12-24", time: "19:00", title: "Dinner with college friends" },
+            { id: 47, date: "2026-12-27", time: "07:30", title: "Morning trail run" }
+          ],
+          archive: [
+            { id: 61, title: "Set up dedicated SSH key for PW6", list: "work", archivedAt: "14 Dec · 17:25" },
+            { id: 62, title: "Verify freeze-on-sleep with SimpleUI guard", list: "work", archivedAt: "14 Dec · 18:15" },
+            { id: 63, title: "Pick up prescription refills", list: "personal", archivedAt: "13 Dec · 21:10" },
+            { id: 64, title: "Pay broadband & electricity bills", list: "personal", archivedAt: "12 Dec · 20:40" },
+            { id: 65, title: "Submit quarterly travel expense report", list: "work", archivedAt: "11 Dec · 18:55" }
+          ]
+        };
+      }
+
+      let state = createInitialState();
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function parseIso(iso) {
+        const parts = iso.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatIso(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function addDaysIso(iso, delta) {
+        const d = parseIso(iso);
+        d.setDate(d.getDate() + delta);
+        return formatIso(d);
+      }
+
+      function formatEventBadge(iso) {
+        const d = parseIso(iso);
+        const dayName = DAY_SHORT[d.getDay()];
+        const num = d.getDate();
+        const mon = MONTH_SHORT[d.getMonth()];
+        if (iso === TODAY_ISO) return "Today · " + num + " " + mon;
+        if (iso === addDaysIso(TODAY_ISO, 1)) return "Tmrw · " + num + " " + mon;
+        return dayName + " " + num + " " + mon;
+      }
+
+      function getNextTwoWeeksEvents() {
+        const endIso = addDaysIso(TODAY_ISO, 14);
+        return state.events
+          .filter((ev) => ev.date >= TODAY_ISO && ev.date <= endIso)
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      }
+
+      function getEventDateSet() {
+        const set = new Set();
+        state.events.forEach((ev) => set.add(ev.date));
+        return set;
+      }
+
+      // Compact Monday-start calendar for left rail
+      function renderMiniCalendarHtml() {
+        const year = state.calYear;
+        const month = state.calMonth;
+        const firstDay = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const eventSet = getEventDateSet();
+        const isCurrentMonth = (year === 2026 && month === 11);
+
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) {
+          cells.push('<div></div>');
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const isToday = iso === TODAY_ISO;
+          const isSelected = iso === state.selectedCalDate && !isToday;
+          const hasEv = eventSet.has(iso);
+          const bgCls = isToday
+            ? "bg-[#151514] text-[#f4f3ee] font-bold rounded-full"
+            : isSelected
+              ? "border border-[#151514] font-semibold rounded-full"
+              : "hover:bg-[#e3e0d6] rounded-full";
+          const dotColor = isToday ? "bg-[#f4f3ee]" : "bg-[#151514]";
+          cells.push(
+            '<button data-action="cal-select" data-iso="' + iso + '" class="relative flex flex-col items-center justify-center h-5 text-[10.5px] ' +
+              bgCls + ' cursor-pointer leading-none">' +
+              '<span>' + d + '</span>' +
+              (hasEv ? '<span class="w-[3px] h-[3px] rounded-full ' + dotColor + ' mt-[1px]"></span>' : '') +
+            '</button>'
+          );
+        }
+
+        return (
+          '<div class="select-none">' +
+            '<div class="flex items-center justify-between gap-1 mb-1">' +
+              '<span class="text-xs font-bold tracking-tight">' + MONTH_SHORT[month] + ' ' + year + '</span>' +
+              '<div class="flex items-center gap-1">' +
+                (!isCurrentMonth
+                  ? '<button data-action="cal-today" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">Today</button>'
+                  : '') +
+                '<button data-action="cal-prev" aria-label="Previous month" class="eink-btn rounded px-1.5 py-0.5 text-[10px] leading-none cursor-pointer">&lsaquo;</button>' +
+                '<button data-action="cal-next" aria-label="Next month" class="eink-btn rounded px-1.5 py-0.5 text-[10px] leading-none cursor-pointer">&rsaquo;</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-7 text-center text-[9.5px] font-semibold eink-muted mb-0.5">' +
+              '<span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-7 gap-y-0.5 text-center eink-mono">' +
+              cells.join("") +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Compact static-weight 2-week planned events
+      function renderEventsListHtml() {
+        const events = getNextTwoWeeksEvents();
+        if (!events.length) {
+          return '<p class="text-[11px] eink-muted italic py-1">No events in next 14 days.</p>';
+        }
+        return events.map((ev) => {
+          const isToday = ev.date === TODAY_ISO;
+          return (
+            '<div class="py-1 border-b eink-rule leading-tight">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="eink-mono text-[9.5px] ' + (isToday ? 'font-bold bg-[#151514] text-[#f4f3ee] px-1 rounded' : 'eink-muted') + '">' +
+                  escapeHtml(formatEventBadge(ev.date)) +
+                '</span>' +
+                '<span class="eink-mono text-[9.5px] eink-faint">' + escapeHtml(ev.time || "") + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] font-medium truncate mt-0.5">' + escapeHtml(ev.title) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderTaskRowHtml(listName, item) {
+        const checkBox = item.done
+          ? '<span class="w-[15px] h-[15px] rounded-[3px] border-[1.5px] border-[#151514] bg-[#151514] text-[#f4f3ee] inline-flex items-center justify-center text-[9.5px] font-bold shrink-0">&#10003;</span>'
+          : '<span class="w-[15px] h-[15px] rounded-[3px] border-[1.5px] border-[#151514] bg-[#f4f3ee] inline-block shrink-0"></span>';
+        const star = (listName === "work" && item.anchor && !item.done)
+          ? '<span class="mr-1 font-bold" title="Daily Anchor">&#9733;</span>'
+          : '';
+        const textCls = item.done ? "eink-strike" : "eink-ink";
+
+        return (
+          '<div class="flex items-center justify-between gap-2 py-1.5 border-b eink-rule group">' +
+            '<button data-action="toggle-task" data-list="' + listName + '" data-id="' + item.id + '" ' +
+              'class="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer">' +
+              checkBox +
+              '<span class="text-[12.5px] leading-snug truncate ' + textCls + '">' + star + escapeHtml(item.title) + '</span>' +
+            '</button>' +
+            '<div class="flex items-center gap-1.5 shrink-0 opacity-70 group-hover:opacity-100">' +
+              '<button data-action="demote-upcoming" data-list="' + listName + '" data-id="' + item.id + '" ' +
+                'title="Move back to Upcoming" class="text-[10.5px] px-1.5 py-0.5 border border-[#c9c6bc] rounded eink-muted hover:border-[#151514] hover:text-[#151514] cursor-pointer">&rarr; Upcoming</button>' +
+              '<button data-action="delete-task" data-list="' + listName + '" data-id="' + item.id + '" ' +
+                'title="Delete" class="text-sm px-1.5 py-0.5 eink-muted hover:text-[#151514] cursor-pointer">&times;</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderPlusIconSvg(size) {
+        const s = size || 12;
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">' +
+          '<path d="M12 5v14M5 12h14"/>' +
+        '</svg>';
+      }
+
+      function renderTaskSectionHtml(listName, label, items) {
+        const doneCount = items.filter((t) => t.done).length;
+        return (
+          '<div>' +
+            '<div class="flex items-center justify-between border-b-[1.5px] eink-rule-dark pb-1 mb-0.5">' +
+              '<div class="flex items-baseline gap-2">' +
+                '<h3 class="text-[11.5px] font-bold uppercase tracking-widest">' + label + '</h3>' +
+                '<span class="eink-mono text-[10.5px] eink-muted">' + doneCount + '/' + items.length + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-2">' +
+                (doneCount > 0
+                  ? '<button data-action="clear-done-list" data-list="' + listName + '" class="text-[10.5px] eink-muted hover:text-[#151514] hover:underline cursor-pointer">Archive done</button>'
+                  : '') +
+                '<button data-action="open-add" data-list="' + listName + '" title="Add ' + label + ' task" aria-label="Add ' + label + ' task" ' +
+                  'class="eink-btn w-5 h-5 rounded flex items-center justify-center cursor-pointer">' +
+                  renderPlusIconSvg(11) +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              (items.map((t) => renderTaskRowHtml(listName, t)).join("") || '<p class="text-[12px] eink-muted py-1.5">No ' + listName + ' tasks.</p>') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Identical collapsed bottom buttons + shared inline drawer for Upcoming & Someday
+      function renderBottomDrawersHtml() {
+        let drawerPanel = "";
+        if (state.activeDrawer === "upcoming" || state.activeDrawer === "someday") {
+          const isUp = state.activeDrawer === "upcoming";
+          const items = isUp ? state.upcoming : state.someday;
+          const title = isUp ? "Upcoming" : "Someday";
+
+          const rows = items.map((item) => (
+            '<div class="flex items-center justify-between gap-2 py-1.5 border-b eink-rule text-[12px]">' +
+              '<span class="truncate flex-1">' + escapeHtml(item.title) + '</span>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                (isUp
+                  ? '<button data-action="promote" data-source="upcoming" data-target="work" data-id="' + item.id + '" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">&rarr; Work</button>' +
+                    '<button data-action="promote" data-source="upcoming" data-target="personal" data-id="' + item.id + '" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">&rarr; Personal</button>' +
+                    '<button data-action="to-someday" data-id="' + item.id + '" class="px-1.5 py-0.5 text-[10px] border border-[#c9c6bc] rounded cursor-pointer">&rarr; Someday</button>' +
+                    '<button data-action="delete-upcoming" data-id="' + item.id + '" class="px-1 text-sm eink-muted cursor-pointer">&times;</button>'
+                  : '<button data-action="someday-to-upcoming" data-id="' + item.id + '" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">&rarr; Upcoming</button>' +
+                    '<button data-action="promote" data-source="someday" data-target="work" data-id="' + item.id + '" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">&rarr; Work</button>' +
+                    '<button data-action="promote" data-source="someday" data-target="personal" data-id="' + item.id + '" class="eink-btn rounded px-1.5 py-0.5 text-[10px] cursor-pointer">&rarr; Personal</button>' +
+                    '<button data-action="delete-someday" data-id="' + item.id + '" class="px-1 text-sm eink-muted cursor-pointer">&times;</button>') +
+              '</div>' +
+            '</div>'
+          )).join("");
+
+          drawerPanel =
+            '<div class="border-t-[1.5px] eink-rule-dark eink-card-tint px-4 py-2 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-[11px] font-bold uppercase tracking-wider">' + title + ' (' + items.length + ')</span>' +
+                '<div class="flex items-center gap-2">' +
+                  '<button data-action="open-add" data-list="' + state.activeDrawer + '" title="Add to ' + title + '" aria-label="Add to ' + title + '" ' +
+                    'class="eink-btn w-5 h-5 rounded flex items-center justify-center cursor-pointer">' +
+                    renderPlusIconSvg(11) +
+                  '</button>' +
+                  '<button data-action="close-drawer" class="text-[11px] eink-muted hover:text-[#151514] cursor-pointer">Collapse</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="max-h-36 overflow-y-auto eink-scroll pr-1">' +
+                (rows || '<p class="text-xs eink-muted py-1.5">Empty list.</p>') +
+              '</div>' +
+            '</div>';
+        }
+
+        const upOpen = state.activeDrawer === "upcoming";
+        const somOpen = state.activeDrawer === "someday";
+
+        return (
+          '<div>' +
+            drawerPanel +
+            '<div class="grid grid-cols-2 gap-2.5 px-4 py-2 border-t eink-rule bg-[#efede6]">' +
+              '<button data-action="toggle-drawer" data-drawer="upcoming" class="' + (upOpen ? 'eink-btn-solid' : 'eink-btn') + ' rounded px-3 py-1.5 text-xs font-semibold flex items-center justify-between cursor-pointer">' +
+                '<span>' + (upOpen ? '&#9662;' : '&#9656;') + ' Upcoming</span>' +
+                '<span class="eink-mono text-[11px]">' + state.upcoming.length + '</span>' +
+              '</button>' +
+              '<button data-action="toggle-drawer" data-drawer="someday" class="' + (somOpen ? 'eink-btn-solid' : 'eink-btn') + ' rounded px-3 py-1.5 text-xs font-semibold flex items-center justify-between cursor-pointer">' +
+                '<span>' + (somOpen ? '&#9662;' : '&#9656;') + ' Someday</span>' +
+                '<span class="eink-mono text-[11px]">' + state.someday.length + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderBatteryBadgeHtml() {
+        const pct = Math.max(0, Math.min(100, state.batteryPct));
+        const fillWidth = Math.max(1, Math.round((pct / 100) * 14));
+        return (
+          '<span class="inline-flex items-center gap-1 eink-mono text-[11px] eink-muted" title="Battery ' + pct + '%">' +
+            '<svg width="20" height="11" viewBox="0 0 22 12" fill="none" aria-hidden="true">' +
+              '<rect x="1" y="1.5" width="17" height="9" rx="1.5" stroke="#5c5a53" stroke-width="1.4"/>' +
+              '<rect x="18.5" y="4" width="2" height="4" rx="0.6" fill="#5c5a53"/>' +
+              '<rect x="2.5" y="3" width="' + fillWidth + '" height="6" rx="0.6" fill="#151514"/>' +
+            '</svg>' +
+            '<span>' + pct + '%</span>' +
+          '</span>'
+        );
+      }
+
+      function renderHeaderSvgs() {
+        return {
+          portal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="12" cy="12" r="9"/>' +
+            '<path d="M3.6 9h16.8M3.6 15h16.8"/>' +
+            '<path d="M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>' +
+          '</svg>',
+          rotate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>' +
+            '<path d="M3 3v5h5"/>' +
+          '</svg>',
+          refresh: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>' +
+            '<path d="M3 3v5h5"/>' +
+            '<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>' +
+            '<path d="M16 16h5v5"/>' +
+          '</svg>',
+          close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">' +
+            '<path d="M18 6 6 18M6 6l12 12"/>' +
+          '</svg>',
+          more: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">' +
+            '<circle cx="5" cy="12" r="1.8"/>' +
+            '<circle cx="12" cy="12" r="1.8"/>' +
+            '<circle cx="19" cy="12" r="1.8"/>' +
+          '</svg>',
+          flip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="3" y="4" width="18" height="16" rx="2"/>' +
+            '<path d="M9 4v16"/>' +
+          '</svg>',
+          archive: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="3" y="4" width="18" height="4" rx="1"/>' +
+            '<path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>' +
+            '<path d="M10 12h4"/>' +
+          '</svg>'
+        };
+      }
+
+      // Finalized Header Action Bar (Portal Pill + Clean '...' Overflow Menu)
+      function renderHeaderActionsHtml() {
+        const svgs = renderHeaderSvgs();
+        const portalPillCls = state.portalOn
+          ? "bg-[#151514] text-[#f4f3ee]"
+          : "text-[#5c5a53] hover:bg-[#e6e4dc] hover:text-[#151514]";
+        const dropdown = state.headerMenuOpen
+          ? '<div data-menu-panel="1" class="absolute right-0 top-8 z-30 w-48 bg-[#f4f3ee] border-[1.5px] border-[#151514] rounded shadow-lg py-1">' +
+              '<button data-action="flash-refresh" class="w-full px-3 py-1.5 text-left text-xs flex items-center gap-2.5 hover:bg-[#e6e4dc] cursor-pointer">' +
+                svgs.refresh + '<span>Refresh E-Ink</span>' +
+              '</button>' +
+              '<button data-action="rotate-180" class="w-full px-3 py-1.5 text-left text-xs flex items-center gap-2.5 hover:bg-[#e6e4dc] cursor-pointer">' +
+                svgs.rotate + '<span>Rotate 180&deg;</span>' +
+              '</button>' +
+              '<button data-action="flip-calendar-side" class="w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-[#e6e4dc] cursor-pointer">' +
+                '<span class="flex items-center gap-2.5">' + svgs.flip + '<span>Calendar Side</span></span>' +
+                '<span class="eink-mono text-[10px] eink-muted">' + (state.calendarSide === "left" ? "Left" : "Right") + '</span>' +
+              '</button>' +
+              '<button data-action="open-archive" class="w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-[#e6e4dc] cursor-pointer">' +
+                '<span class="flex items-center gap-2.5">' + svgs.archive + '<span>Archive</span></span>' +
+                '<span class="eink-mono text-[10px] eink-muted">' + state.archive.length + '</span>' +
+              '</button>' +
+              '<div class="border-t eink-rule my-1"></div>' +
+              '<button data-action="close-toast" class="w-full px-3 py-1.5 text-left text-xs flex items-center gap-2.5 hover:bg-[#e6e4dc] cursor-pointer">' +
+                svgs.close + '<span>Close KindleCal</span>' +
+              '</button>' +
+            '</div>'
+          : '';
+
+        return (
+          '<div class="relative flex items-center gap-1 pl-2.5 border-l eink-rule">' +
+            '<button data-action="toggle-portal-inline" title="Toggle Web Portal" aria-label="Toggle Web Portal" ' +
+              'class="' + portalPillCls + ' px-2 py-1 rounded text-[11px] font-medium flex items-center gap-1.5 cursor-pointer">' +
+              svgs.portal +
+              '<span>Portal</span>' +
+            '</button>' +
+            '<button data-action="toggle-header-menu" title="More Actions" aria-label="More Actions" ' +
+              'class="' + (state.headerMenuOpen ? 'bg-[#e6e4dc]' : 'hover:bg-[#e6e4dc]') + ' w-7 h-7 rounded flex items-center justify-center eink-ink cursor-pointer">' +
+              svgs.more +
+            '</button>' +
+            dropdown +
+          '</div>'
+        );
+      }
+
+      // ============================================================
+      // CONCEPT A (v5 · Final Candidate): Clean Overflow Header + Inline Rail Flip
+      // ============================================================
+      function renderConceptA() {
+        const portalPill = state.portalOn
+          ? '<span class="eink-mono text-[10.5px] px-2 py-0.5 border border-[#151514] rounded bg-[#ebe9e1]">' +
+              '192.168.1.100:8090 · ' + state.portalCode +
+            '</span>'
+          : '';
+
+        // When suspended, live clock is blanked out completely so no stale time remains frozen
+        const clockSlot = state.isSuspended
+          ? ''
+          : '<span class="eink-mono text-base font-bold tracking-tight">' + state.clockText + '</span>';
+
+        const isCalRight = state.calendarSide === "right";
+        const railBorderCls = isCalRight ? "border-l-[1.5px]" : "border-r-[1.5px]";
+        const gridColsCls = isCalRight ? "grid-cols-[70%_30%]" : "grid-cols-[30%_70%]";
+
+        const temporalRailHtml =
+          '<aside class="' + railBorderCls + ' eink-rule-dark flex flex-col justify-between min-h-0 p-3.5 gap-2.5 bg-[#f1efe9]">' +
+            '<div>' +
+              renderMiniCalendarHtml() +
+            '</div>' +
+            '<div class="border-t eink-rule pt-2 flex-1 min-h-0 flex flex-col">' +
+              '<div class="flex items-center justify-between mb-1">' +
+                '<h3 class="text-[10px] font-bold uppercase tracking-wider eink-muted">Planned · Next 2 Weeks</h3>' +
+                '<button data-action="open-add-event" title="Add Event" aria-label="Add Planned Event" ' +
+                  'class="eink-btn w-5 h-5 rounded flex items-center justify-center cursor-pointer">' +
+                  renderPlusIconSvg(10) +
+                '</button>' +
+              '</div>' +
+              '<div class="flex-1 min-h-0 overflow-y-auto eink-scroll pr-1">' +
+                renderEventsListHtml() +
+              '</div>' +
+            '</div>' +
+          '</aside>';
+
+        const tasksPanelHtml =
+          '<section class="flex flex-col justify-between min-h-0">' +
+            '<div class="flex-1 min-h-0 overflow-y-auto eink-scroll px-5 py-3 space-y-3.5">' +
+              renderTaskSectionHtml("work", "Work", state.work) +
+              renderTaskSectionHtml("personal", "Personal", state.personal) +
+            '</div>' +
+            renderBottomDrawersHtml() +
+          '</section>';
+
+        const bodyColumnsHtml = isCalRight
+          ? (tasksPanelHtml + temporalRailHtml)
+          : (temporalRailHtml + tasksPanelHtml);
+
+        return (
+          '<div id="kindle-screen-canvas" class="eink-paper relative w-full h-full flex flex-col justify-between overflow-hidden">' +
+            '<!-- Compact Header -->' +
+            '<div class="px-4 py-2 border-b-[1.5px] eink-rule-dark flex items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<h2 class="eink-serif text-base sm:text-lg font-bold tracking-tight truncate">Monday, 14 Dec 2026</h2>' +
+                portalPill +
+                (state.statusToast ? '<span class="text-[10.5px] eink-muted italic">' + escapeHtml(state.statusToast) + '</span>' : '') +
+              '</div>' +
+              '<div class="flex items-center gap-2.5 shrink-0">' +
+                clockSlot +
+                renderBatteryBadgeHtml() +
+                renderHeaderActionsHtml() +
+              '</div>' +
+            '</div>' +
+
+            '<!-- Body: ~30% Static Temporal Rail <-> ~70% Living Tasks -->' +
+            '<div class="flex-1 min-h-0 grid ' + gridColsCls + '">' +
+              bodyColumnsHtml +
+            '</div>' +
+            renderKindleModalHtml() +
+          '</div>'
+        );
+      }
+
+      // ============================================================
+      // TAB 2: Minimal Utility Web Portal (Mobile + Laptop)
+      // ============================================================
+      function renderPortalView() {
+        const containerWidthCls = state.portalViewport === "mobile"
+          ? "max-w-[390px] mx-auto border-2 border-[var(--border)] rounded-2xl shadow-xl"
+          : "max-w-4xl mx-auto border border-[var(--border)] rounded-xl shadow-md";
+
+        const topSwitcher =
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-4">' +
+            '<div class="flex items-center gap-2">' +
+              '<button data-action="portal-vp" data-vp="mobile" class="text-xs px-3 py-1.5 rounded-lg border cursor-pointer ' +
+                (state.portalViewport === "mobile" ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]') + '">' +
+                'Phone View (390px)' +
+              '</button>' +
+              '<button data-action="portal-vp" data-vp="desktop" class="text-xs px-3 py-1.5 rounded-lg border cursor-pointer ' +
+                (state.portalViewport === "desktop" ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]') + '">' +
+                'Laptop View' +
+              '</button>' +
+            '</div>' +
+            '<button data-action="portal-toggle-lock" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">' +
+              (state.portalUnlocked ? 'Simulate Lock (Code Gate)' : 'Bypass Code Gate') +
+            '</button>' +
+          '</div>';
+
+        if (!state.portalUnlocked) {
+          return topSwitcher +
+            '<div class="' + containerWidthCls + ' bg-[var(--card)] p-6 space-y-4">' +
+              '<div class="space-y-1">' +
+                '<div class="text-xs font-mono text-[var(--muted-foreground)]">http://192.168.1.100:8090</div>' +
+                '<h2 class="text-lg font-semibold">KindleCal Local Portal</h2>' +
+                '<p class="text-xs text-[var(--muted-foreground)]">Enter the 6-digit access code displayed on your Kindle screen.</p>' +
+              '</div>' +
+              '<form id="portal-auth-form" class="space-y-3">' +
+                '<input id="portal-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="482910" value="482910" ' +
+                  'class="w-full px-3 py-2.5 text-center font-mono text-lg tracking-widest rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<div id="portal-auth-err" class="text-xs text-[var(--error)] hidden">Incorrect code. Check your Kindle screen.</div>' +
+                '<button type="submit" class="w-full py-2.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">' +
+                  'Unlock Planner' +
+                '</button>' +
+              '</form>' +
+              '<p class="text-xs text-[var(--muted-foreground)] text-center">Demo code shown on Kindle: <span class="font-mono font-semibold">482910</span></p>' +
+            '</div>';
+        }
+
+        const subTabs = [
+          { id: "today", label: "Today" },
+          { id: "upcoming", label: "Upcoming (" + state.upcoming.length + ")" },
+          { id: "someday", label: "Someday (" + state.someday.length + ")" },
+          { id: "events", label: "Events (" + state.events.length + ")" },
+          { id: "archive", label: "Archive (" + state.archive.length + ")" },
+          { id: "winddown", label: "Wind-Down" },
+          { id: "backup", label: "Backup" }
+        ];
+
+        const subTabHtml = subTabs.map((t) => (
+          '<button data-action="portal-subtab" data-subtab="' + t.id + '" class="text-xs font-medium px-2.5 py-1.5 rounded-md cursor-pointer ' +
+            (state.portalSubTab === t.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]') + '">' +
+            t.label +
+          '</button>'
+        )).join("");
+
+        let bodyHtml = "";
+
+        if (state.portalSubTab === "today") {
+          const renderPortalList = (listName, label, items) => (
+            '<div class="space-y-2">' +
+              '<h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">' + label + ' (' + items.filter((i) => !i.done).length + ' open)</h3>' +
+              '<form data-action="portal-add-task" data-list="' + listName + '" class="flex gap-2">' +
+                '<input name="title" type="text" required placeholder="Add ' + listName + ' task..." class="flex-1 min-w-0 px-3 py-1.5 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Add</button>' +
+              '</form>' +
+              '<div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">' +
+                (items.map((item) => (
+                  '<div class="flex items-center justify-between gap-2 px-3 py-2 bg-[var(--background)]">' +
+                    '<button data-action="toggle-task" data-list="' + listName + '" data-id="' + item.id + '" class="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer">' +
+                      '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' class="pointer-events-none accent-[var(--primary)]" />' +
+                      '<span class="text-sm truncate ' + (item.done ? 'line-through text-[var(--muted-foreground)]' : '') + '">' + escapeHtml(item.title) + '</span>' +
+                    '</button>' +
+                    '<div class="flex items-center gap-1 shrink-0">' +
+                      '<button data-action="demote-upcoming" data-list="' + listName + '" data-id="' + item.id + '" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">&rarr; Upcoming</button>' +
+                      '<button data-action="delete-task" data-list="' + listName + '" data-id="' + item.id + '" class="text-xs px-1.5 py-0.5 text-[var(--muted-foreground)] cursor-pointer">&times;</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="px-3 py-3 text-xs text-[var(--muted-foreground)]">Empty list</div>') +
+              '</div>' +
+            '</div>'
+          );
+
+          bodyHtml =
+            '<div class="space-y-4">' +
+              renderPortalList("work", "Work Tasks", state.work) +
+              renderPortalList("personal", "Personal Tasks", state.personal) +
+              '<div class="flex justify-end">' +
+                '<button data-action="clear-done" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] hover:opacity-80 cursor-pointer">Archive Done Items</button>' +
+              '</div>' +
+            '</div>';
+        } else if (state.portalSubTab === "upcoming" || state.portalSubTab === "someday") {
+          const isUp = state.portalSubTab === "upcoming";
+          const items = isUp ? state.upcoming : state.someday;
+          bodyHtml =
+            '<div class="space-y-3">' +
+              '<form data-action="portal-add-backlog" data-list="' + state.portalSubTab + '" class="flex gap-2">' +
+                '<input name="title" type="text" required placeholder="Capture to ' + (isUp ? 'Upcoming' : 'Someday') + '..." class="flex-1 min-w-0 px-3 py-1.5 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Add</button>' +
+              '</form>' +
+              '<div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">' +
+                (items.map((item) => (
+                  '<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[var(--background)]">' +
+                    '<span class="text-sm flex-1 min-w-[140px]">' + escapeHtml(item.title) + '</span>' +
+                    '<div class="flex items-center gap-1">' +
+                      (isUp
+                        ? '<button data-action="promote" data-source="upcoming" data-target="work" data-id="' + item.id + '" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&rarr;Work</button>' +
+                          '<button data-action="promote" data-source="upcoming" data-target="personal" data-id="' + item.id + '" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&rarr;Pers</button>' +
+                          '<button data-action="to-someday" data-id="' + item.id + '" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">Someday</button>' +
+                          '<button data-action="delete-upcoming" data-id="' + item.id + '" class="text-xs px-1.5 py-0.5 text-[var(--muted-foreground)] cursor-pointer">&times;</button>'
+                        : '<button data-action="someday-to-upcoming" data-id="' + item.id + '" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&rarr;Upcoming</button>' +
+                          '<button data-action="delete-someday" data-id="' + item.id + '" class="text-xs px-1.5 py-0.5 text-[var(--muted-foreground)] cursor-pointer">&times;</button>') +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="px-3 py-3 text-xs text-[var(--muted-foreground)]">Nothing here yet.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.portalSubTab === "events") {
+          bodyHtml =
+            '<div class="space-y-3">' +
+              '<form id="portal-add-event-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+                '<input name="date" type="date" value="2026-12-16" required class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<input name="time" type="text" placeholder="Time (e.g. 15:00)" class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<input name="title" type="text" required placeholder="Planned event title..." class="sm:col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)]" />' +
+                '<button type="submit" class="sm:col-span-4 py-2 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Add Planned Event</button>' +
+              '</form>' +
+              '<div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">' +
+                state.events.slice().sort((a, b) => a.date.localeCompare(b.date)).map((ev) => (
+                  '<div class="flex items-center justify-between gap-2 px-3 py-2 bg-[var(--background)] text-sm">' +
+                    '<div class="min-w-0">' +
+                      '<span class="font-mono text-xs text-[var(--muted-foreground)] mr-2">' + escapeHtml(ev.date) + ' ' + escapeHtml(ev.time) + '</span>' +
+                      '<span>' + escapeHtml(ev.title) + '</span>' +
+                    '</div>' +
+                    '<button data-action="delete-event" data-id="' + ev.id + '" class="text-xs px-2 py-0.5 text-[var(--muted-foreground)] cursor-pointer">&times;</button>' +
+                  '</div>'
+                )).join("") +
+              '</div>' +
+            '</div>';
+        } else if (state.portalSubTab === "archive") {
+          bodyHtml =
+            '<div class="space-y-3">' +
+              '<p class="text-xs text-[var(--muted-foreground)]">Completed tasks archived from Work &amp; Personal. Restore any item back to its original list unchecked.</p>' +
+              '<div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">' +
+                (state.archive.map((item) => (
+                  '<div class="flex items-center justify-between gap-2 px-3 py-2 bg-[var(--background)]">' +
+                    '<div class="min-w-0 flex-1">' +
+                      '<div class="text-sm truncate">' + escapeHtml(item.title) + '</div>' +
+                      '<div class="text-[11px] font-mono text-[var(--muted-foreground)]">' + item.list.toUpperCase() + ' · ' + escapeHtml(item.archivedAt) + '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1 shrink-0">' +
+                      '<button data-action="restore-archive" data-id="' + item.id + '" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&crarr; Restore</button>' +
+                      '<button data-action="delete-archive" data-id="' + item.id + '" class="text-xs px-1.5 py-0.5 text-[var(--muted-foreground)] cursor-pointer">&times;</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join("") || '<div class="px-3 py-3 text-xs text-[var(--muted-foreground)]">Archive is empty.</div>') +
+              '</div>' +
+            '</div>';
+        } else if (state.portalSubTab === "winddown") {
+          const doneCount = state.work.filter((t) => t.done).length + state.personal.filter((t) => t.done).length;
+          const workOpen = state.work.filter((t) => !t.done).length;
+          const persOpen = state.personal.filter((t) => !t.done).length;
+          const tmrwIso = addDaysIso(TODAY_ISO, 1);
+          const tmrwEvents = state.events.filter((e) => e.date === tmrwIso);
+
+          bodyHtml =
+            '<div class="space-y-3 text-xs">' +
+              '<div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">' +
+                '<div class="font-semibold">Step 1 · Archive Completed (' + doneCount + ' done)</div>' +
+                '<p class="text-[var(--muted-foreground)]">Move today\'s finished items to Archive so tomorrow starts clean.</p>' +
+                '<button data-action="clear-done" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Archive ' + doneCount + ' Done Items</button>' +
+              '</div>' +
+              '<div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">' +
+                '<div class="font-semibold">Step 2 · Tomorrow\'s Calendar Reality (' + tmrwIso + ')</div>' +
+                (tmrwEvents.length
+                  ? tmrwEvents.map((e) => '<div class="font-mono">' + escapeHtml(e.time) + ' — ' + escapeHtml(e.title) + '</div>').join("")
+                  : '<div class="text-[var(--muted-foreground)]">No fixed events tomorrow.</div>') +
+              '</div>' +
+              '<div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">' +
+                '<div class="font-semibold">Step 3 · Pick Tomorrow\'s Realistic Load (Now: ' + workOpen + ' Work · ' + persOpen + ' Personal)</div>' +
+                '<div class="space-y-1.5">' +
+                  (state.upcoming.map((item) => (
+                    '<div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--border)]">' +
+                      '<span class="truncate">' + escapeHtml(item.title) + '</span>' +
+                      '<div class="flex gap-1 shrink-0">' +
+                        '<button data-action="promote" data-source="upcoming" data-target="work" data-id="' + item.id + '" class="px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&rarr;Work</button>' +
+                        '<button data-action="promote" data-source="upcoming" data-target="personal" data-id="' + item.id + '" class="px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">&rarr;Pers</button>' +
+                      '</div>' +
+                    '</div>'
+                  )).join("") || '<span class="text-[var(--muted-foreground)]">Upcoming is empty.</span>') +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else if (state.portalSubTab === "backup") {
+          const payload = JSON.stringify({
+            schema_version: 1,
+            exported_at: new Date().toISOString(),
+            work: state.work,
+            personal: state.personal,
+            upcoming: state.upcoming,
+            someday: state.someday,
+            events: state.events,
+            archive: state.archive
+          }, null, 2);
+          bodyHtml =
+            '<div class="space-y-3">' +
+              '<p class="text-xs text-[var(--muted-foreground)]">Kindle holds the single source of truth (<span class="font-mono">planner.json</span>). Download an on-demand snapshot anytime while the Web Portal is active.</p>' +
+              '<button data-action="download-backup" class="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Download planner-2026-12-14.json</button>' +
+              '<pre class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-mono max-h-60 overflow-auto">' + escapeHtml(payload) + '</pre>' +
+            '</div>';
+        }
+
+        return topSwitcher +
+          '<div class="' + containerWidthCls + ' bg-[var(--card)] overflow-hidden">' +
+            '<div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">' +
+              '<div>' +
+                '<div class="text-sm font-semibold">KindleCal Portal</div>' +
+                '<div class="text-xs text-[var(--muted-foreground)]">Direct Kindle Store · Live E-Ink Refresh</div>' +
+              '</div>' +
+              '<span class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--border)] text-[var(--success)]">Connected</span>' +
+            '</div>' +
+            '<div class="px-3 py-2 border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto whitespace-nowrap">' +
+              subTabHtml +
+            '</div>' +
+            '<div class="p-4">' + bodyHtml + '</div>' +
+          '</div>';
+      }
+
+      // ============================================================
+      // Bounded In-Frame Kindle Modal Renderer
+      // ============================================================
+      function closeModal() {
+        state.kindleModal = null;
+        render();
+      }
+
+      function renderKindleModalHtml() {
+        if (!state.kindleModal) return "";
+
+        let inner = "";
+        let widthCls = "max-w-md";
+
+        if (state.kindleModal.type === "add-task") {
+          const listName = state.kindleModal.list;
+          const label = listName.charAt(0).toUpperCase() + listName.slice(1);
+          inner =
+            '<div class="flex items-center justify-between border-b eink-rule-dark pb-2 shrink-0">' +
+              '<h3 class="text-sm font-bold uppercase tracking-wider">Add ' + label + ' Task</h3>' +
+              '<button data-action="close-modal" class="text-base px-2 cursor-pointer">&times;</button>' +
+            '</div>' +
+            '<form id="modal-add-task-form" data-list="' + listName + '" class="space-y-3">' +
+              '<input data-modal-autofocus="1" name="title" type="text" required placeholder="Task title (on-Kindle keyboard)..." class="w-full px-3 py-2 text-sm border border-[#151514] rounded bg-white" />' +
+              '<div class="flex justify-end gap-2">' +
+                '<button type="button" data-action="close-modal" class="eink-btn rounded px-3 py-1.5 text-xs cursor-pointer">Cancel</button>' +
+                '<button type="submit" class="eink-btn-solid rounded px-3 py-1.5 text-xs font-medium cursor-pointer">Save Task</button>' +
+              '</div>' +
+            '</form>';
+        } else if (state.kindleModal.type === "add-event") {
+          inner =
+            '<div class="flex items-center justify-between border-b eink-rule-dark pb-2 shrink-0">' +
+              '<h3 class="text-sm font-bold uppercase tracking-wider">Add Planned Event</h3>' +
+              '<button data-action="close-modal" class="text-base px-2 cursor-pointer">&times;</button>' +
+            '</div>' +
+            '<form id="modal-add-event-form" class="space-y-2.5">' +
+              '<input name="date" type="date" value="' + state.selectedCalDate + '" required class="w-full px-3 py-1.5 text-xs border border-[#151514] rounded bg-white" />' +
+              '<input name="time" type="text" placeholder="Time (e.g. 14:30 or All day)" class="w-full px-3 py-1.5 text-xs border border-[#151514] rounded bg-white" />' +
+              '<input data-modal-autofocus="1" name="title" type="text" required placeholder="Event title..." class="w-full px-3 py-1.5 text-sm border border-[#151514] rounded bg-white" />' +
+              '<div class="flex justify-end gap-2 pt-1">' +
+                '<button type="button" data-action="close-modal" class="eink-btn rounded px-3 py-1.5 text-xs cursor-pointer">Cancel</button>' +
+                '<button type="submit" class="eink-btn-solid rounded px-3 py-1.5 text-xs font-medium cursor-pointer">Save Event</button>' +
+              '</div>' +
+            '</form>';
+        } else if (state.kindleModal.type === "archive") {
+          widthCls = "max-w-[78%]";
+          const rows = state.archive.map((item) => (
+            '<div class="flex items-center justify-between gap-2 py-2 border-b eink-rule text-xs">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-medium truncate">' + escapeHtml(item.title) + '</div>' +
+                '<div class="flex items-center gap-2 mt-0.5">' +
+                  '<span class="eink-mono text-[9.5px] uppercase px-1.5 py-0.5 border border-[#c9c6bc] rounded">' + escapeHtml(item.list) + '</span>' +
+                  '<span class="eink-mono text-[10px] eink-muted">Archived ' + escapeHtml(item.archivedAt) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button data-action="restore-archive" data-id="' + item.id + '" class="eink-btn rounded px-2 py-1 text-[10.5px] font-medium cursor-pointer">&crarr; Restore</button>' +
+                '<button data-action="delete-archive" data-id="' + item.id + '" title="Delete permanently" class="px-1.5 py-1 text-sm eink-muted hover:text-[#151514] cursor-pointer">&times;</button>' +
+              '</div>' +
+            '</div>'
+          )).join("");
+
+          inner =
+            '<div class="flex items-center justify-between border-b eink-rule-dark pb-2 shrink-0">' +
+              '<div>' +
+                '<h3 class="text-sm font-bold uppercase tracking-wider">Completed Archive (' + state.archive.length + ')</h3>' +
+                '<p class="text-[11px] eink-muted">Long-term history of archived Work &amp; Personal tasks.</p>' +
+              '</div>' +
+              '<button data-action="close-modal" class="text-base px-2 cursor-pointer">&times;</button>' +
+            '</div>' +
+            '<div class="flex-1 min-h-0 overflow-y-auto eink-scroll pr-1">' +
+              (rows || '<p class="text-xs eink-muted py-4 text-center">No archived tasks yet.</p>') +
+            '</div>';
+        }
+
+        return (
+          '<div data-action="modal-backdrop" class="absolute inset-0 z-40 bg-black/35 flex items-center justify-center p-5">' +
+            '<div data-modal-card="1" class="eink-paper rounded-lg border-2 border-[#151514] ' + widthCls + ' w-full max-h-[85%] p-4 flex flex-col gap-3 overflow-hidden shadow-2xl">' +
+              inner +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function archiveDoneFromList(listName) {
+        const stamp = "14 Dec · " + state.clockText;
+        const kept = [];
+        const moved = [];
+        state[listName].forEach((t) => {
+          if (t.done) {
+            moved.push({ id: t.id, title: t.title, list: listName, archivedAt: stamp });
+          } else {
+            kept.push(t);
+          }
+        });
+        state[listName] = kept;
+        if (moved.length) {
+          state.archive = moved.reverse().concat(state.archive);
+        }
+      }
+
+      // ============================================================
+      // Render Loop
+      // ============================================================
+      const CONCEPT_META = {
+        A: "Concept A (v7 · Freeze-Ready) — Clean Portal + '…' overflow menu (Refresh · Rotate 180° · Calendar Side · Archive · Close), clear '→ Up' actions, and bounded in-screen modals.",
+        PORTAL: "Minimal Utility Web Portal — Purely functional mobile & laptop interface with 6-digit Kindle code gate, direct edits, Archive history, guided Nightly Wind-Down, and 1-click JSON backup."
+      };
+
+      function render() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.className = "tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer " +
+            (isActive
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+              : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:opacity-80");
+        });
+
+        const hwBox = document.getElementById("hardware-toggles");
+        hwBox.classList.toggle("hidden", state.activeTab === "PORTAL");
+
+        const sleepDot = document.getElementById("sleep-dot");
+        const sleepLabel = document.getElementById("sleep-label");
+        sleepDot.className = "inline-block w-2 h-2 rounded-full " + (state.isSuspended ? "bg-[var(--warning)]" : "bg-[var(--success)]");
+        sleepLabel.textContent = state.isSuspended ? "Suspended (Clock Hidden)" : "Awake (Clock ON)";
+
+        const portalDot = document.getElementById("portal-dot");
+        const portalLabel = document.getElementById("portal-label");
+        portalDot.className = "inline-block w-2 h-2 rounded-full " + (state.portalOn ? "bg-[var(--success)]" : "bg-[var(--muted-foreground)]");
+        portalLabel.textContent = state.portalOn ? "Portal: ON (" + state.portalCode + ")" : "Portal: OFF";
+
+        document.getElementById("concept-summary-text").textContent = CONCEPT_META[state.activeTab];
+        const hint = document.getElementById("portal-banner-hint");
+        if (state.activeTab !== "PORTAL" && state.portalOn) {
+          hint.textContent = "http://192.168.1.100:8090 · Code " + state.portalCode;
+          hint.classList.remove("hidden");
+        } else {
+          hint.classList.add("hidden");
+        }
+
+        const stage = document.getElementById("stage-root");
+        if (state.activeTab === "PORTAL") {
+          stage.innerHTML = renderPortalView();
+          return;
+        }
+
+        const pwrEdgeCls = state.orientation === "ccw" ? "left-1.5" : "right-1.5";
+        const oriLabel = state.orientation === "ccw" ? "180° Flipped" : "Default";
+
+        stage.innerHTML =
+          '<div class="max-w-[980px] mx-auto">' +
+            '<div class="eink-bezel relative rounded-[26px] p-4 sm:p-6">' +
+              '<div title="Power Button (' + oriLabel + ')" class="hidden sm:flex items-center justify-center absolute top-1/2 -translate-y-1/2 ' + pwrEdgeCls + ' w-1.5 h-10 rounded-full bg-[#3a3c42]"></div>' +
+              '<div class="aspect-[4/3] w-full rounded-[6px] overflow-hidden">' +
+                renderConceptA() +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        const focusTarget = stage.querySelector("[data-modal-autofocus]");
+        if (focusTarget) focusTarget.focus();
+      }
+
+      // ============================================================
+      // Event Delegation
+      // ============================================================
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".tab-btn");
+        if (tabBtn) {
+          state.activeTab = tabBtn.dataset.tab;
+          render();
+          return;
+        }
+
+        const btn = e.target.closest("[data-action]");
+        if (!btn) {
+          if (state.headerMenuOpen && !e.target.closest("[data-menu-panel]")) {
+            state.headerMenuOpen = false;
+            render();
+          }
+          return;
+        }
+        const action = btn.dataset.action;
+
+        if (action === "modal-backdrop") {
+          if (!e.target.closest("[data-modal-card]")) {
+            closeModal();
+          }
+          return;
+        }
+
+        if (action === "toggle-header-menu") {
+          state.headerMenuOpen = !state.headerMenuOpen;
+          render();
+          return;
+        }
+
+        if (action === "close-modal") {
+          closeModal();
+          return;
+        }
+        if (action === "cal-prev") {
+          state.calMonth -= 1;
+          if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+          render();
+          return;
+        }
+        if (action === "cal-next") {
+          state.calMonth += 1;
+          if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+          render();
+          return;
+        }
+        if (action === "cal-today") {
+          state.calYear = 2026;
+          state.calMonth = 11;
+          state.selectedCalDate = TODAY_ISO;
+          render();
+          return;
+        }
+        if (action === "cal-select") {
+          state.selectedCalDate = btn.dataset.iso;
+          render();
+          return;
+        }
+        if (action === "toggle-task") {
+          const list = state[btn.dataset.list];
+          const id = Number(btn.dataset.id);
+          const item = list && list.find((t) => t.id === id);
+          if (item) item.done = !item.done;
+          render();
+          return;
+        }
+        if (action === "delete-task") {
+          const listName = btn.dataset.list;
+          const id = Number(btn.dataset.id);
+          state[listName] = state[listName].filter((t) => t.id !== id);
+          render();
+          return;
+        }
+        if (action === "demote-upcoming") {
+          const listName = btn.dataset.list;
+          const id = Number(btn.dataset.id);
+          const idx = state[listName].findIndex((t) => t.id === id);
+          if (idx >= 0) {
+            const [item] = state[listName].splice(idx, 1);
+            state.upcoming.unshift({ id: item.id, title: item.title });
+          }
+          render();
+          return;
+        }
+        if (action === "toggle-drawer") {
+          const targetDrawer = btn.dataset.drawer;
+          state.activeDrawer = state.activeDrawer === targetDrawer ? null : targetDrawer;
+          render();
+          return;
+        }
+        if (action === "close-drawer") {
+          state.activeDrawer = null;
+          render();
+          return;
+        }
+        if (action === "promote") {
+          const id = Number(btn.dataset.id);
+          const source = btn.dataset.source || "upcoming";
+          const target = btn.dataset.target;
+          const idx = state[source].findIndex((t) => t.id === id);
+          if (idx >= 0) {
+            const [item] = state[source].splice(idx, 1);
+            state[target].push({ id: item.id, title: item.title, done: false, anchor: false });
+          }
+          render();
+          return;
+        }
+        if (action === "to-someday") {
+          const id = Number(btn.dataset.id);
+          const idx = state.upcoming.findIndex((t) => t.id === id);
+          if (idx >= 0) {
+            const [item] = state.upcoming.splice(idx, 1);
+            state.someday.unshift({ id: item.id, title: item.title });
+          }
+          render();
+          return;
+        }
+        if (action === "delete-upcoming") {
+          const id = Number(btn.dataset.id);
+          state.upcoming = state.upcoming.filter((t) => t.id !== id);
+          render();
+          return;
+        }
+        if (action === "someday-to-upcoming") {
+          const id = Number(btn.dataset.id);
+          const idx = state.someday.findIndex((t) => t.id === id);
+          if (idx >= 0) {
+            const [item] = state.someday.splice(idx, 1);
+            state.upcoming.push({ id: item.id, title: item.title });
+          }
+          render();
+          return;
+        }
+        if (action === "delete-someday") {
+          const id = Number(btn.dataset.id);
+          state.someday = state.someday.filter((t) => t.id !== id);
+          render();
+          return;
+        }
+        if (action === "delete-event") {
+          const id = Number(btn.dataset.id);
+          state.events = state.events.filter((ev) => ev.id !== id);
+          render();
+          return;
+        }
+        if (action === "clear-done") {
+          archiveDoneFromList("work");
+          archiveDoneFromList("personal");
+          render();
+          return;
+        }
+        if (action === "clear-done-list") {
+          archiveDoneFromList(btn.dataset.list);
+          render();
+          return;
+        }
+        if (action === "open-archive") {
+          state.headerMenuOpen = false;
+          state.kindleModal = { type: "archive" };
+          render();
+          return;
+        }
+        if (action === "restore-archive") {
+          const id = Number(btn.dataset.id);
+          const idx = state.archive.findIndex((a) => a.id === id);
+          if (idx >= 0) {
+            const [item] = state.archive.splice(idx, 1);
+            const targetList = item.list === "personal" ? "personal" : "work";
+            state[targetList].push({ id: item.id, title: item.title, done: false, anchor: false });
+          }
+          render();
+          return;
+        }
+        if (action === "delete-archive") {
+          const id = Number(btn.dataset.id);
+          state.archive = state.archive.filter((a) => a.id !== id);
+          render();
+          return;
+        }
+        if (action === "open-add") {
+          state.kindleModal = { type: "add-task", list: btn.dataset.list };
+          render();
+          return;
+        }
+        if (action === "open-add-event") {
+          state.kindleModal = { type: "add-event" };
+          render();
+          return;
+        }
+        if (action === "toggle-portal-inline") {
+          state.portalOn = !state.portalOn;
+          render();
+          return;
+        }
+        if (action === "flip-calendar-side") {
+          state.calendarSide = state.calendarSide === "left" ? "right" : "left";
+          state.headerMenuOpen = false;
+          render();
+          return;
+        }
+        if (action === "rotate-180") {
+          state.orientation = state.orientation === "cw" ? "ccw" : "cw";
+          state.headerMenuOpen = false;
+          state.statusToast = "Rotated 180°";
+          render();
+          setTimeout(() => {
+            state.statusToast = "";
+            render();
+          }, 1400);
+          return;
+        }
+        if (action === "flash-refresh") {
+          state.headerMenuOpen = false;
+          const el = document.getElementById("kindle-screen-canvas");
+          if (el) {
+            el.classList.add("eink-flash");
+            setTimeout(() => {
+              el.classList.remove("eink-flash");
+            }, 140);
+          }
+          return;
+        }
+        if (action === "close-toast") {
+          state.headerMenuOpen = false;
+          state.statusToast = "Closes to KOReader";
+          render();
+          setTimeout(() => {
+            state.statusToast = "";
+            render();
+          }, 1500);
+          return;
+        }
+        if (action === "portal-vp") {
+          state.portalViewport = btn.dataset.vp;
+          render();
+          return;
+        }
+        if (action === "portal-subtab") {
+          state.portalSubTab = btn.dataset.subtab;
+          render();
+          return;
+        }
+        if (action === "portal-toggle-lock") {
+          state.portalUnlocked = !state.portalUnlocked;
+          render();
+          return;
+        }
+        if (action === "download-backup") {
+          const payload = JSON.stringify({
+            schema_version: 1,
+            exported_at: new Date().toISOString(),
+            work: state.work,
+            personal: state.personal,
+            upcoming: state.upcoming,
+            someday: state.someday,
+            events: state.events,
+            archive: state.archive
+          }, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "planner-2026-12-14.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      });
+
+      document.addEventListener("submit", (e) => {
+        const form = e.target;
+        if (form.id === "modal-add-task-form") {
+          e.preventDefault();
+          const listName = form.dataset.list;
+          const title = form.title.value.trim();
+          if (!title) return;
+          state.nextId += 1;
+          if (listName === "work" || listName === "personal") {
+            state[listName].push({ id: state.nextId, title: title, done: false, anchor: false });
+          } else {
+            state[listName].push({ id: state.nextId, title: title });
+          }
+          closeModal();
+          render();
+          return;
+        }
+        if (form.id === "modal-add-event-form" || form.id === "portal-add-event-form") {
+          e.preventDefault();
+          const title = form.title.value.trim();
+          if (!title) return;
+          state.nextId += 1;
+          state.events.push({
+            id: state.nextId,
+            date: form.date.value || TODAY_ISO,
+            time: form.time.value.trim() || "All day",
+            title: title
+          });
+          if (form.id === "modal-add-event-form") closeModal();
+          render();
+          return;
+        }
+        if (form.id === "portal-auth-form") {
+          e.preventDefault();
+          const code = document.getElementById("portal-code-input").value.trim();
+          if (code === state.portalCode) {
+            state.portalUnlocked = true;
+            render();
+          } else {
+            document.getElementById("portal-auth-err").classList.remove("hidden");
+          }
+          return;
+        }
+        if (form.dataset.action === "portal-add-task") {
+          e.preventDefault();
+          const listName = form.dataset.list;
+          const title = form.title.value.trim();
+          if (!title) return;
+          state.nextId += 1;
+          state[listName].push({ id: state.nextId, title: title, done: false, anchor: false });
+          render();
+          return;
+        }
+        if (form.dataset.action === "portal-add-backlog") {
+          e.preventDefault();
+          const listName = form.dataset.list;
+          const title = form.title.value.trim();
+          if (!title) return;
+          state.nextId += 1;
+          state[listName].push({ id: state.nextId, title: title });
+          render();
+        }
+      });
+
+      document.getElementById("btn-toggle-sleep").addEventListener("click", () => {
+        state.isSuspended = !state.isSuspended;
+        render();
+      });
+
+      document.getElementById("btn-toggle-portal").addEventListener("click", () => {
+        state.portalOn = !state.portalOn;
+        render();
+      });
+
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        const activeTab = state.activeTab;
+        state = createInitialState();
+        state.activeTab = activeTab;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
